@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>RISC-V Pipeline Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>RISC-V Pipeline Simulator</h1>
+      <p>Interactive five-stage processor visualization</p>
+    </div>
+    <div class="cycle-display">
+      <span>Cycle</span>
+      <strong id="cycleCount">0</strong>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel program-panel">
+      <h2>Program Editor</h2>
+      <p>Enter one instruction per line.</p>
+
+      <div class="sample-program-control">
+      <label for="sampleProgram">New to RISC-V? Try a sample program:</label>
+
+      <select id="sampleProgram">
+        <option value="">Choose a sample program...</option>
+        <option value="arithmetic">Basic Arithmetic</option>
+        <option value="logic">Subtraction and Logic</option>
+        <option value="memory">Data Memory (LW and SW)</option>
+        <option value="forwarding">Data Dependency and Forwarding</option>
+        <option value="loadUse">Load-Use Hazard and Stall</option>
+      </select>
+    </div>
+
+      <textarea id="programInput" spellcheck="false">ADDI x1, x0, 10
+ADDI x2, x0, 20
+ADD x3, x1, x2
+SW x3, 0(x0)
+LW x4, 0(x0)
+ADDI x5, x4, 5</textarea>
+
+      <div class="controls">
+        <button id="startButton" class="primary">Start</button>
+        <button id="nextButton">Next Cycle</button>
+        <button id="runButton">Run</button>
+        <button id="pauseButton">Pause</button>
+        <button id="resetButton" class="danger">Reset</button>
+      </div>
+
+      <p id="statusMessage" class="status" aria-live="polite">
+        Enter a program and select Start.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Pipeline Visualization</h2>
+      <p>Instructions currently occupying each stage.</p>
+
+      <div class="pipeline-grid">
+      <div class="stage stage-if" data-stage="IF" role="button" tabindex="0">
+        <h3>IF</h3>
+        <span>Instruction Fetch</span>
+        <div id="stageIF" class="stage-instruction">Empty</div>
+      </div>
+
+      <div class="stage stage-id" data-stage="ID" role="button" tabindex="0">
+        <h3>ID</h3>
+        <span>Instruction Decode</span>
+        <div id="stageID" class="stage-instruction">Empty</div>
+      </div>
+
+      <div class="stage stage-ex" data-stage="EX" role="button" tabindex="0">
+        <h3>EX</h3>
+        <span>Execute</span>
+        <div id="stageEX" class="stage-instruction">Empty</div>
+      </div>
+
+      <div class="stage stage-mem" data-stage="MEM" role="button" tabindex="0">
+        <h3>MEM</h3>
+        <span>Memory Access</span>
+        <div id="stageMEM" class="stage-instruction">Empty</div>
+      </div>
+
+      <div class="stage stage-wb" data-stage="WB" role="button" tabindex="0">
+        <h3>WB</h3>
+        <span>Write Back</span>
+        <div id="stageWB" class="stage-instruction">Empty</div>
+      </div>
+    </div>
+
+    <div class="stage-details" id="stageDetails" aria-live="polite">
+      <h3 id="stageDetailTitle">Explore the Pipeline Stages</h3>
+      <p id="stageDetailDescription">
+        Select any of the five stages above to learn what happens during that part
+        of instruction execution.
+      </p>
+    </div>
+    <div id="hazardMessage" class="hazard-message hidden"></div>
+    </section>
+
+    <section class="data-grid">
+      <div class="panel">
+        <h2>Registers</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Register</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody id="registerTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Memory</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Address</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody id="memoryTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    
+<section id="runReport" class="panel report-panel hidden">
+  <div class="report-heading">
+    <div>
+      <h2>Run Report</h2>
+      <p>See what happened during your program execution.</p>
+    </div>
+    <span id="reportStatus" class="report-status">Complete</span>
+  </div>
+
+  <div class="report-stats">
+    <div class="report-stat">
+      <strong id="reportCycles">0</strong>
+      <span>Cycles</span>
+    </div>
+
+    <div class="report-stat">
+      <strong id="reportCompleted">0</strong>
+      <span>Instructions completed</span>
+    </div>
+
+    <div class="report-stat">
+      <strong id="reportStalls">0</strong>
+      <span>Stall cycles</span>
+    </div>
+
+    <div class="report-stat">
+      <strong id="reportForwarding">0</strong>
+      <span>Forwarding events</span>
+    </div>
+  </div>
+
+  <div class="report-takeaway">
+    <h3>What happened?</h3>
+    <p id="reportTakeaway">
+      Your execution summary will appear here.
+    </p>
+  </div>
+
+  <div class="report-timeline-section">
+    <h3>Execution Timeline</h3>
+    <p class="report-description">
+      Each marker represents an event that occurred during a cycle.
+    </p>
+    <div id="reportTimeline" class="report-timeline"></div>
+    <div class="timeline-legend">
+      <span><i class="legend-dot hazard-dot"></i> Hazard</span>
+      <span><i class="legend-dot forwarding-dot"></i> Forwarding</span>
+      <span><i class="legend-dot memory-dot"></i> Memory</span>
+    </div>
+  </div>
+
+  <div class="report-events-section">
+    <h3>Pipeline Events</h3>
+    <div id="reportEventGroups"></div>
+  </div>
+</section>
+
+
+    <section class="panel">
+      <h2>Instruction Explanation</h2>
+      <p id="instructionExplanation">
+        Start a program to see explanations of pipeline activity.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>RISC-V Five-Stage Pipeline Simulator</p>
+    <p class="footer-credit">Designed by Carlos S.</p>
+</footer>
+</body>
+</html>
