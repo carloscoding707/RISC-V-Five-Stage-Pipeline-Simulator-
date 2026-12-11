@@ -68,26 +68,29 @@ Users can also select pipeline stages to view explanations of the work performed
 ## Supported Instructions
 
 | Instruction | Description |
-| ADD: Adds two register values. |
-| SUB: Subtracts one register value from another. |
-| AND: Performs a bitwise AND operation. |
-| OR: Performs a bitwise OR operation. |
-| ADDI: Adds an immediate value to a register. |
-| LW: Loads a word from memory into a register. |
-| SW: Stores a register value into memory. |
+|---|---|
+| ADD | Adds two register values. |
+| SUB | Subtracts one register value from another. |
+| AND | Performs a bitwise AND operation. |
+| OR | Performs a bitwise OR operation. |
+| ADDI | Adds an immediate value to a register. |
+| LW | Loads a word from memory into a register. |
+| SW | Stores a register value into memory. |
 
-Registers use the standard RISC-V names x0 through x31. Register x0 is programmed to be zero.
+Registers use the standard RISC-V names x0 through x31.
+Register x0 is programmed to be zero.
 
 ## Pipeline Architecture
 
 The simulator models a simplified five-stage, in-order RISC-V pipeline.
 
 | Stage | Name | Function |
-| IF: Instruction Fetch | Retrieves the next instruction. |
-| ID: Instruction Decode | Decodes the instruction and reads registers. |
-| EX: Execute | Performs calculations and computes memory addresses. |
-| MEM: Memory Access | Reads from or writes to memory. |
-| WB: Write Back | Writes results into the destination register. |
+|---|---|---|
+| IF | Instruction Fetch | Retrieves the next instruction. |
+| ID | Instruction Decode | Decodes the instruction and reads registers. |
+| EX | Execute | Performs calculations and computes memory addresses. |
+| MEM | Memory Access | Reads from or writes to memory. |
+| WB | Write Back | Writes results into the destination register. |
 
 Multiple instructions can occupy different pipeline stages simultaneously.
 
@@ -121,6 +124,7 @@ The automated tests cover:
 
 ## Project Structure
 
+```text
 risc-v-pipeline-simulator/
 │
 ├── index.html
@@ -146,7 +150,9 @@ risc-v-pipeline-simulator/
 │   └── registers.test.js
 │
 └── prompts/
+    ├── development-prompts.md
     └── spec.md
+```
 
 ## Project Specification and AI Documentation
 
